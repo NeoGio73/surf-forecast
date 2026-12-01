@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volusia–Brevard Surf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a local's pier board: plain, confident, numbers first
+   IDEA: the surf report chalked up at the pier, one line per board
+   PICTURE: 7-day rating strip, three bands (shortboard, longboard, SUP) coloured by rating
+   COLOUR and TYPE: Atlantic green-blue band, sand paper, lifeguard coral accent; Barlow Condensed + Barlow
+   LAYOUT: spot tabs, now card + best windows, strip, day tables, session log, method */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee3,#0b181b);--paper:light-dark(#fffdf8,#11252a);--ink:light-dark(#13262a,#e4eeea);
+ --mute:light-dark(#5a6b6d,#9db1b0);--line:light-dark(#ddd4c3,#23403f);--sea:#0e5a61;--sea2:#0a434a;
+ --coral:light-dark(#c8442a,#ff7d5e);--dim:light-dark(#e9e3d6,#0e1f22);
+ --r0:light-dark(#d6d2c8,#2b3a3c);--r1:#7b90c6;--r2:#3fa3ad;--r3:#36a65a;--r4:#f0a033;--r5:#dd4436}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--sea)}@media(prefers-color-scheme:dark){a{color:#6fd0cf}}
+.top{background:var(--sea);color:#f3fbf9;padding:22px max(4vw,16px) 0}
+.top h1{font-size:clamp(30px,5vw,46px)}.top p{margin:4px 0 14px;color:#cfe7e3;max-width:70ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tabs .grp{flex:none;align-self:center;font-size:13px;color:#a9d3cd;padding:0 4px 0 10px;white-space:nowrap}
+.tabs button{flex:none;font:600 16px Barlow,sans-serif;border:0;border-radius:10px 10px 0 0;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--sea2);color:#d9efec}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font:700 clamp(40px,7vw,64px)/1 "Barlow Condensed",sans-serif;color:var(--sea)}
+@media(prefers-color-scheme:dark){.big{color:#6fd0cf}}
+.sub{color:var(--mute);font-size:14px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin-top:12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.chip{display:inline-block;min-width:2.3em;text-align:center;border-radius:7px;padding:1px 6px;font-weight:600;color:#fff;white-space:nowrap}
+.r0{background:var(--r0);color:var(--ink)}.r1{background:var(--r1)}.r2{background:var(--r2)}.r3{background:var(--r3)}.r4{background:var(--r4);color:#2a1a00}.r5{background:var(--r5)}
+.boards{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.boards span{white-space:nowrap}
+.best{width:100%;border-collapse:collapse}.best th,.best td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.best td{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:0 6px;border:1px solid var(--line);white-space:nowrap}
+.warm{background:#f6d7c9;color:#6b2412;border-color:transparent}.mild{background:#f3e6bd;color:#5a4300;border-color:transparent}
+.cool{background:#cfe9e6;color:#0d4a4f;border-color:transparent}.cold{background:#cbd8f3;color:#1c3570;border-color:transparent}
+section{margin-top:28px}section>h2{font-size:30px;margin-bottom:10px}
+.strip{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto}
+.srow{display:flex;align-items:stretch;gap:0;min-width:760px}.srow .lab{flex:0 0 92px;font-weight:600;font-size:14px;align-self:center}
+.sday{flex:1 1 0;display:flex;gap:1px;margin-right:6px}.sday i{flex:1;height:26px;border-radius:2px;display:block}
+.sday i.night{opacity:.25}.sday i.now{outline:2px solid var(--ink);outline-offset:-2px}
+.dhead .sday{height:auto}.dhead .sday b{flex:1;font-size:13px;text-align:center;color:var(--mute);font-weight:600;white-space:nowrap}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.day{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.day h3{font-size:24px}.dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;font-size:14px;color:var(--mute)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.t td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.t td.n{white-space:nowrap}.t tr.dark td{opacity:.45}
+.arr{display:inline-block;width:1em;text-align:center}
+.scroll{overflow-x:auto}
+form.log{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{font:16px Barlow,sans-serif;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+textarea{min-height:44px;resize:vertical}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:9px 16px;border-radius:10px;border:0;background:var(--coral);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{padding:14px;border-radius:12px;background:var(--dim)}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <h1>Volusia–Brevard Surf</h1>
+ <p>Surf height and a 0–5 rating for shortboard, longboard and SUP at each spot, plus water and air temperature. Prototype: the ratings are starting guesses until your session log tunes them.</p>
+ <nav class="tabs" id="tabs" aria-label="Surf spots"></nav>
+</header>
+<main>
+ <div id="status" class="msg">Loading the latest forecast…</div>
+ <div id="app" hidden>
+  <div class="grid">
+   <div class="card fade" id="now"></div>
+   <div class="card fade" id="bestc"></div>
+  </div>
+  <section><h2>Next 7 days by board</h2><div class="strip" id="strip"></div>
+   <div class="legend"><span><span class="chip r0">0</span> flat / no go</span><span><span class="chip r1">1</span> poor</span><span><span class="chip r2">2</span> fair</span><span><span class="chip r3">3</span> good</span><span><span class="chip r4">4</span> very good</span><span><span class="chip r5">5</span> epic</span><span>Faded cells are before sunrise or after sunset. Outlined cell is now.</span></div>
+  </section>
+  <section><h2>Day by day</h2><div id="days"></div></section>
+ </div>
+ <section id="logsec"><h2>Session log</h2>
+  <div class="card">
+   <form class="log" id="logf">
+    <label>Date<input type="date" id="lDate" required></label>
+    <label>Time in the water<input type="time" id="lTime" required></label>
+    <label>Spot<select id="lSpot"></select></label>
+    <label>Board<select id="lBoard"><option value="sup">SUP</option><option value="sb">Shortboard</option><option value="lb">Longboard</option></select></label>
+    <label>Size you saw (ft)<input type="number" id="lSize" min="0" max="20" step="0.5" inputmode="decimal" required></label>
+    <label>How good (0–5)<input type="number" id="lQual" min="0" max="5" step="0.5" inputmode="decimal" required></label>
+    <label style="grid-column:1/-1">Notes (sandbar, crowd, wind, anything)<textarea id="lNote" rows="2"></textarea></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" type="submit">Save session</button><button class="btn ghost" type="button" id="exp">Download CSV</button><button class="btn ghost" type="button" id="cpy">Copy CSV</button></div>
+   </form>
+   <p class="note" id="logmsg">Each entry also saves what this page forecast for that spot and hour, so the two can be compared. Entries are kept in this browser only: download the CSV now and then.</p>
+   <div class="scroll" id="logt"></div>
+  </div>
+ </section>
+ <section><h2>How it works</h2>
+  <details><summary>Method, sources and limits</summary>
+   <p><b>Waves.</b> NOAA's GFS-Wave model (0.16°, via Open-Meteo) gives the swell and wind-wave trains about 8 km (5 mi) off each spot. If it has no value, Open-Meteo's best-match wave model fills in. Each train is cut down by how squarely it hits the beach and by any shadow (a jetty, the Cape and its shoals). It is then turned into a breaking height with the Komar–Gaylord formula and a shallow-shelf factor that grows with period. Every spot also has a size factor. All of these are starting guesses, to be tuned from your log.</p>
+   <p><b>Ratings.</b> Each board has its own best size, its own need for period (push), and its own wind penalty. Onshore wind hurts longboards more than shortboards. On a SUP, any wind over about 8 kt (15 km/h) costs points, because you're standing in it.</p>
+   <p><b>Temperature.</b> Water temperature is a model sea-surface value. For the Brevard spots, the page uses the latest reading from NOAA's Trident Pier sensor instead whenever that sensor is reporting. Air is the forecast "feels like" temperature at the beach. Wetsuit suggestions follow a common thickness chart. Adjust them to how warm you run.</p>
+   <p><b>Not modelled yet.</b> Sandbar changes, the tide's effect on each break, jetty wedges, and NOAA's high-resolution nearshore model (NWPS). This page is not a safety forecast: check the <a href="https://forecast.weather.gov/product.php?site=MLB&amp;issuedby=MLB&amp;product=SRF">NWS Melbourne surf zone forecast</a> for rip currents.</p>
+   <p id="srcs" class="note"></p>
+  </details>
+ </section>
+</main>
+<script>
+{
+const TZ='America/New_York',M2FT=3.28084,G=9.81;
+const SPOTS=[
+ {id:'sunglow',name:'Sunglow Pier',area:'Volusia',lat:29.1467,lon:-80.9635,normal:62,n:[-20,10],s:[140,170],k:1.0,tide:'8721120',tideName:'Daytona Beach Shores (Sunglow Pier)',zone:'amz550',buoy:'41070',buoyName:'Ponce de Leon Inlet waves',note:'Open beach and pier.'},
+ {id:'ponce',name:'Ponce Inlet',area:'Volusia',lat:29.0830,lon:-80.9190,normal:62,n:[-20,10],s:[125,155],k:1.0,tide:'8721120',tideName:'Daytona Beach Shores (Sunglow Pier)',zone:'amz550',buoy:'41070',buoyName:'Ponce de Leon Inlet waves',note:'North side of the inlet; the north jetty shelters it from south swell.'},
+ {id:'nsb',name:'New Smyrna Inlet',area:'Volusia',lat:29.0690,lon:-80.9120,normal:62,n:[0,30],s:[150,175],k:1.1,tide:'8721120',tideName:'Daytona Beach Shores (Sunglow Pier)',zone:'amz550',buoy:'41070',buoyName:'Ponce de Leon Inlet waves',note:'South side of the inlet; the jetty sandbar focuses swell, and the jetty blocks some north swell.'},
+ {id:'jetty',name:'Jetty Park',area:'Brevard',lat:28.4070,lon:-80.5900,normal:85,n:[40,75],s:[165,190],k:0.9,tide:'8721604',tideName:'Trident Pier, Port Canaveral',zone:'amz552',buoy:'41113',buoyName:'Cape Canaveral nearshore',note:'Just south of the Port Canaveral jetty; the Cape and its shoals block most north and northeast swell.'},
+ {id:'cocoa',name:'Cocoa Beach Pier',area:'Brevard',lat:28.3680,lon:-80.6010,normal:85,n:[25,55],s:[165,190],k:0.95,tide:'8721604',tideName:'Trident Pier, Port Canaveral',zone:'amz552',buoy:'41113',buoyName:'Cape Canaveral nearshore',note:'Open beach and pier; partly shadowed by the Cape from north swell.'}
+];
+const BOARDS=[['sb','Shortboard'],['lb','Longboard'],['sup','SUP']];
+const SIZE={sb:[[0,0],[1.5,0],[2.5,.4],[3.5,.85],[4,1],[7,1],[10,.7],[14,.5]],
+ lb:[[0,0],[.75,0],[1.5,.7],[2,1],[4,1],[6,.5],[8,.2],[14,.1]],
+ sup:[[0,0],[.5,0],[1.25,.75],[1.75,1],[5,1],[7,.6],[10,.4],[14,.3]]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ang=(a,b)=>((a-b)%360+540)%360-180;
+const unwrap=d=>{d=((d%360)+360)%360;return d>=270?d-360:d};
+const ramp=(x,a,b)=>clamp((x-a)/(b-a),0,1);
+const rad=d=>d*Math.PI/180;
+const ok=v=>typeof v==='number'&&isFinite(v);
+const interp=(pts,x)=>{if(x<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(x<=pts[i][0]){const[a,b]=pts[i-1],[c,d]=pts[i];return b+(d-b)*(x-a)/(c-a)}return pts[pts.length-1][1]};
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cmp=d=>ok(d)?DIRS[Math.round((((d%360)+360)%360)/22.5)%16]:'';
+const half=x=>Math.round(x*2)/2;
+const ft=x=>String(half(x));
+const hr12=h=>(h%12||12)+(h<12?' am':' pm');
+const clock=t=>{const h=+t.slice(11,13),m=t.slice(14,16);return (h%12||12)+':'+m+(h<12?' am':' pm')};
+const arrow=d=>ok(d)?`<span class="arr" style="transform:rotate(${Math.round(d)}deg)" aria-hidden="true">↓</span>`:'';
+const dayName=(date,long)=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:long?'long':'short',month:'short',day:'numeric'});
+const ymd=date=>date.replaceAll('-','');
+function nowKey(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:00`}
+function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+
+/* ---------- surf model ---------- */
+function exposure(s,D){if(!ok(D))return 0;const rel=ang(D,s.normal);if(Math.abs(rel)>=90)return 0;const u=unwrap(D);return Math.sqrt(Math.cos(rad(rel)))*ramp(u,s.n[0],s.n[1])*(1-ramp(u,s.s[0],s.s[1]))}
+const KG=(H,T)=>0.39*Math.pow(G,0.2)*Math.pow(T*H*H,0.4);
+const eff=T=>clamp(0.5+0.05*(T-6),0.45,1);
+function breaker(s,H,T,D,wind){if(!ok(H)||!ok(T)||H<=0||T<=0)return 0;const e=exposure(s,D);return e>0?KG(H*e,T)*eff(T)*(wind?0.9:1):0}
+function surfAt(s,m,i){
+ const c=[{n:'Swell',H:m.sw_h[i],T:ok(m.sw_tp[i])?m.sw_tp[i]:m.sw_t[i],D:m.sw_d[i]},{n:'2nd swell',H:m.s2_h[i],T:m.s2_t[i],D:m.s2_d[i]},{n:'Wind swell',H:m.ww_h[i],T:ok(m.ww_tp[i])?m.ww_tp[i]:m.ww_t[i],D:m.ww_d[i],w:1}];
+ let sum=0,best=null;
+ for(const x of c){x.hb=breaker(s,x.H,x.T,x.D,x.w);sum+=x.hb*x.hb;if(ok(x.H)&&x.H>0.05&&(!best||x.hb>best.hb))best=x}
+ if(!c.some(x=>ok(x.H))){if(!ok(m.wh[i]))return null;const hb=breaker(s,m.wh[i],m.wp[i],m.wd[i]);sum=hb*hb;best={n:'Waves',H:m.wh[i],T:m.wp[i],D:m.wd[i],hb}}
+ const mid=s.k*Math.sqrt(sum)*M2FT;
+ return {mid,lo:mid*0.8,hi:mid*1.2,T:best?best.T:null,comps:c.filter(x=>ok(x.H)&&x.H>0.05).sort((a,b)=>b.H-a.H)};
+}
+function windInfo(s,ws,wd,gust){if(!ok(ws)||!ok(wd))return null;const rel=ang(wd,s.normal),a=Math.abs(rel);
+ const label=ws<4?'Glassy':a>=135?'Offshore':a>=100?'Side-offshore':a>80?'Cross-shore':a>45?'Side-onshore':'Onshore';
+ return {ws,wd,gust,on:ws*Math.cos(rad(rel)),cross:Math.abs(ws*Math.sin(rad(rel))),label}}
+function windF(b,w){if(!w)return 1;const c={sb:[30,.3],lb:[24,.2],sup:[20,.1]}[b];let f;
+ if(w.on>=0)f=1-w.on/c[0];else{const off=-w.on;f=off<=15?1:1-(off-15)/25}
+ f-=w.cross/60;
+ if(b==='sup'){f*=clamp(1-Math.max(0,w.ws-8)/18,.1,1);if(ok(w.gust)&&w.gust-w.ws>10)f*=.9}
+ return clamp(f,c[1],1)}
+const perF={sb:T=>clamp(.65+.05*(T-6),.6,1),lb:T=>clamp(.7+.04*(T-6),.6,1),sup:T=>clamp(.75+.03*(T-6),.7,1)};
+function rate(b,surf,w){if(!surf)return null;const T=ok(surf.T)?surf.T:6;return half(5*interp(SIZE[b],surf.mid)*perF[b](T)*windF(b,w))}
+const chip=(r,t)=>r==null?'<span class="chip r0">–</span>':`<span class="chip r${Math.floor(r)}" title="${esc(t||'')}">${r}</span>`;
+const word=r=>r==null?'':r<1?'flat / no go':r<2?'poor':r<3?'fair':r<4?'good':r<4.5?'very good':'epic';
+
+/* ---------- temperature ---------- */
+function suit(f){if(!ok(f))return '';f=Math.round(f);return f>=76?'boardshorts or swimsuit':f>=72?'rash guard or 1 mm top':f>=68?'spring suit or 2 mm top':f>=64?'3/2 full suit':f>=59?'4/3 full suit':f>=55?'4/3 with booties':'5/4 hooded, booties, gloves'}
+const tcls=f=>!ok(f)?'':(f=Math.round(f))>=76?'warm':f>=68?'mild':f>=60?'cool':'cold';
+const twd=f=>!ok(f)?'':(f=Math.round(f))>=76?'Warm':f>=68?'Mild':f>=60?'Cool':'Cold';
+const airTag=f=>ok(f)?`<span class="tag ${tcls(f)}">feels ${Math.round(f)}°F · ${twd(f)}</span>`:'';
+const cToF=c=>ok(c)?c*9/5+32:null;
+
+/* ---------- data ---------- */
+const WAVE='wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,wind_wave_peak_period,swell_wave_height,swell_wave_direction,swell_wave_period,swell_wave_peak_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period';
+const KEYS={wh:'wave_height',wd:'wave_direction',wp:'wave_period',ww_h:'wind_wave_height',ww_d:'wind_wave_direction',ww_t:'wind_wave_period',ww_tp:'wind_wave_peak_period',sw_h:'swell_wave_height',sw_d:'swell_wave_direction',sw_t:'swell_wave_period',sw_tp:'swell_wave_peak_period',s2_h:'secondary_swell_wave_height',s2_d:'secondary_swell_wave_direction',s2_t:'secondary_swell_wave_period'};
+function offshore(s,km){const a=rad(s.normal);return [(s.lat+km*Math.cos(a)/111).toFixed(3),(s.lon+km*Math.sin(a)/(111*Math.cos(rad(s.lat)))).toFixed(3)]}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+const cache=new Map();
+function load(s){if(!cache.has(s.id))cache.set(s.id,fetchSpot(s).catch(e=>{cache.delete(s.id);throw e}));return cache.get(s.id)}
+async function fetchSpot(s){
+ const [la,lo]=offshore(s,8),common=`&timezone=${encodeURIComponent(TZ)}&past_days=2&forecast_days=7`;
+ const mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&cell_selection=sea'+common;
+ const today=nowKey().slice(0,10),begin=ymd(addDays(today,-2));
+ const noaa=(p,extra)=>`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=${p}&application=surf_forecast_prototype&station=${extra}&time_zone=lst_ldt&units=english&format=json`;
+ const [A,B,W,TH,WT]=await Promise.allSettled([
+  getJSON(mar+'&hourly='+WAVE+'&models=ncep_gfswave016'),
+  getJSON(mar+'&hourly='+WAVE+',sea_surface_temperature,sea_level_height_msl'),
+  getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=kn`+common),
+  getJSON(noaa('predictions',s.tide)+`&begin_date=${begin}&range=228&datum=MLLW&interval=hilo`),
+  s.area==='Brevard'?getJSON(noaa('water_temperature','8721604')+'&date=latest'):Promise.reject(0)]);
+ const v=x=>x.status==='fulfilled'?x.value:null;
+ const a=v(A),b=v(B),w=v(W);
+ if(!a&&!b)throw new Error('wave data');
+ const master=(w||b||a).hourly.time,ix=new Map(master.map((t,i)=>[t,i]));
+ const align=(src,key)=>{if(!src||!src.hourly||!src.hourly[key])return master.map(()=>null);const m=new Map(src.hourly.time.map((t,i)=>[t,i]));return master.map(t=>{const i=m.get(t);return i==null?null:src.hourly[key][i]})};
+ const m={};let gfs=0;
+ for(const[k,key]of Object.entries(KEYS)){const p=align(a,key),q=align(b,key);m[k]=p.map((x,i)=>{if(ok(x)){if(k==='sw_h')gfs++;return x}return ok(q[i])?q[i]:null})}
+ const d={s,times:master,ix,m,model:gfs>master.length/2?'NOAA GFS-Wave 0.16°':'Open-Meteo best-match wave model'};
+ d.sst=align(b,'sea_surface_temperature').map(cToF);
+ d.ta=align(w,'temperature_2m');d.tf=align(w,'apparent_temperature');d.ws=align(w,'wind_speed_10m');d.wdir=align(w,'wind_direction_10m');d.wg=align(w,'wind_gusts_10m');
+ d.sun={};if(w&&w.daily)w.daily.time.forEach((t,i)=>d.sun[t]={rise:w.daily.sunrise[i],set:w.daily.sunset[i]});
+ const th=v(TH);
+ if(th&&th.predictions&&th.predictions.length>1){d.hilo=th.predictions.map(p=>({t:p.t.replace(' ','T'),v:+p.v,type:p.type}));d.tide=interpTide(master,d.hilo);
+  d.tideSrc='NOAA station '+s.tide+' ('+s.tideName+') highs and lows, curve filled in between'}
+ else{d.tide=align(b,'sea_level_height_msl').map(x=>ok(x)?x*M2FT:null);d.tideSrc='model sea level (NOAA tide service did not answer)';d.hilo=[];
+  for(let i=1;i<d.tide.length-1;i++){const p=d.tide[i-1],c=d.tide[i],n=d.tide[i+1];if(ok(p)&&ok(c)&&ok(n)){if(c>p&&c>=n)d.hilo.push({t:master[i],v:c,type:'H'});if(c<p&&c<=n)d.hilo.push({t:master[i],v:c,type:'L'})}}}
+ const wt=v(WT);d.waterNow=wt&&wt.data&&wt.data[0]?{f:+wt.data[0].v,t:wt.data[0].t}:null;
+ d.rows=master.map((k,i)=>{const surf=surfAt(s,m,i),wi=windInfo(s,d.ws[i],d.wdir[i],d.wg[i]);return {k,surf,wind:wi,r:{sb:rate('sb',surf,wi),lb:rate('lb',surf,wi),sup:rate('sup',surf,wi)}}});
+ return d;
+}
+function interpTide(times,hl){const p=hl.map(h=>[Date.parse(h.t+'Z'),h.v]);let j=0;
+ return times.map(k=>{const x=Date.parse(k+'Z');while(j<p.length-2&&p[j+1][0]<=x)j++;const[a,ya]=p[j],[b,yb]=p[j+1];if(x<a||x>b)return null;return ya+(yb-ya)*(1-Math.cos(Math.PI*(x-a)/(b-a)))/2})}
+const isDay=(d,k)=>{const sn=d.sun[k.slice(0,10)];if(!sn)return true;return k>=sn.rise.slice(0,13)+':00'&&k<=sn.set};
+const tideTrend=(d,i)=>{const a=d.tide[i],b=d.tide[i+1]??d.tide[i-1];if(!ok(a)||!ok(b))return '';return (d.tide[i+1]!=null?b>a:a>b)?'rising':'falling'};
+
+/* ---------- render ---------- */
+let cur=SPOTS[0];
+function tabs(){let h='',g='';for(const s of SPOTS){if(s.area!==g){g=s.area;h+=`<span class="grp">${g}</span>`}h+=`<button role="tab" id="tab-${s.id}" aria-selected="${s.id===cur.id}" data-id="${s.id}">${esc(s.name)}</button>`}$('tabs').innerHTML=h}
+function swellTxt(c){return `${ft(c.H*M2FT)} ft @ ${Math.round(c.T)} s ${arrow(c.D)}${cmp(c.D)}`}
+function renderNow(d){
+ const nk=nowKey(),i=d.ix.get(nk)??d.times.findIndex(k=>k>=nk),row=d.rows[i],s=d.s;
+ if(!row||!row.surf){$('now').innerHTML='<p>No forecast for this hour.</p>';return}
+ const w=row.wind,tf=d.tf[i],sst=d.sst[i],nextT=d.hilo.find(h=>h.t>nk);
+ const water=d.waterNow&&ok(d.waterNow.f)?d.waterNow.f:sst;
+ $('now').innerHTML=`<div class="sub">${esc(s.name)} · now (${hr12(+nk.slice(11,13))}${isDay(d,nk)?'':', still dark'})</div>
+ <div class="big">${row.surf.mid<0.5?'Flat':ft(row.surf.lo)+'–'+ft(row.surf.hi)+' ft'}</div>
+ <div class="boards">${BOARDS.map(([b,n])=>`<span>${n} ${chip(row.r[b],word(row.r[b]))}</span>`).join('')}</div>
+ <dl class="kv">
+  <dt>Swell</dt><dd>${row.surf.comps.length?row.surf.comps.slice(0,3).map(c=>`${c.n.toLowerCase()} ${swellTxt(c)}`).join('<br>'):'none'}</dd>
+  <dt>Wind</dt><dd>${w?`${Math.round(w.ws)} kt ${arrow(w.wd)}${cmp(w.wd)} · ${w.label}${ok(w.gust)?`, gusts ${Math.round(w.gust)} kt`:''}`:'–'}</dd>
+  <dt>Tide</dt><dd>${ok(d.tide[i])?`${d.tide[i].toFixed(1)} ft, ${tideTrend(d,i)}`:'–'}${nextT?` · next ${nextT.type==='H'?'high':'low'} ${clock(nextT.t)} (${nextT.v.toFixed(1)} ft)`:''}</dd>
+  <dt>Water</dt><dd>${ok(water)?`<span class="tag ${tcls(water)}">${Math.round(water)}°F · ${twd(water)}</span> ${suit(water)}${d.waterNow?` <span class="sub">(Trident Pier sensor, ${clock(d.waterNow.t.replace(' ','T'))})</span>`:' <span class="sub">(model)</span>'}`:'–'}</dd>
+  <dt>Air</dt><dd>${ok(d.ta[i])?`${Math.round(d.ta[i])}°F `:''}${airTag(tf)}</dd>
+ </dl>${prep(water,tf,w)}
+ <p class="note">${esc(s.note)} Check it live: <a href="https://www.ndbc.noaa.gov/station_page.php?station=${s.buoy}">buoy ${s.buoy}</a> (${esc(s.buoyName)}) · <a href="https://tgftp.nws.noaa.gov/data/forecasts/marine/coastal/am/${s.zone}.txt">NWS coastal forecast</a></p>`;
+}
+function prep(water,tf,w){const t=[];
+ if(ok(water)&&ok(tf)&&water-tf>=8)t.push('The air is colder than the water: bring a jacket or poncho for after.');
+ if(ok(tf)&&tf<66&&w&&w.ws>=8)t.push('On a SUP you stand in the wind: add a top or vest even if the water feels fine.');
+ if(ok(tf)&&tf>=85)t.push('Hot out: water and sunscreen.');
+ return t.length?`<p class="note">${t.join(' ')}</p>`:''}
+function renderBest(d){
+ const nk=nowKey(),today=nk.slice(0,10),days=[0,1,2].map(n=>addDays(today,n));
+ const cell=(b,date)=>{let best=null;d.rows.forEach(r=>{if(r.k.slice(0,10)===date&&r.k>=nk.slice(0,13)&&isDay(d,r.k)&&r.r[b]!=null&&(!best||r.r[b]>best.r[b]))best=r});
+  return best?`${chip(best.r[b],word(best.r[b]))} <span class="sub">${hr12(+best.k.slice(11,13))}</span>`:`<span class="sub">${d.rows.some(r=>r.k.slice(0,10)===date)?'dark':'no data'}</span>`};
+ $('bestc').innerHTML=`<h2 style="font-size:28px">Best time to go</h2><p class="sub">Highest daylight rating per board, from now on.</p>
+ <table class="best"><thead><tr><th>Board</th>${days.map((x,j)=>`<th>${j?dayName(x).split(',')[0]:'Today'}</th>`).join('')}</tr></thead>
+ <tbody>${BOARDS.map(([b,n])=>`<tr><th>${n}</th>${days.map(x=>`<td>${cell(b,x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p class="note">Wave model: ${esc(d.model)}. Tide: ${esc(d.tideSrc)}.</p>`;
+}
+function renderStrip(d){
+ const nk=nowKey(),today=nk.slice(0,10),days=[...Array(7)].map((_,n)=>addDays(today,n)),hrs=[...Array(13)].map((_,j)=>j+6);
+ const head=`<div class="srow dhead"><span class="lab"></span>${days.map((x,j)=>`<div class="sday"><b>${j?dayName(x):'Today'}</b></div>`).join('')}</div>`;
+ const rows=BOARDS.map(([b,n])=>`<div class="srow" style="margin-top:4px"><span class="lab">${n}</span>${days.map(x=>`<div class="sday">${hrs.map(h=>{const k=`${x}T${String(h).padStart(2,'0')}:00`,i=d.ix.get(k),r=i==null?null:d.rows[i];const v=r?r.r[b]:null;
+  return `<i class="r${v==null?0:Math.floor(v)}${isDay(d,k)?'':' night'}${k===nk?' now':''}" title="${esc(dayName(x)+' '+hr12(h)+' · '+n+' '+(v??'–')+(r&&r.surf?' · '+ft(r.surf.lo)+'–'+ft(r.surf.hi)+' ft':''))}"></i>`}).join('')}</div>`).join('')}</div>`).join('');
+ $('strip').innerHTML=head+rows+`<p class="note" style="margin:8px 0 0">Each day runs 6 am to 6 pm, one cell per hour. Hover or long-press a cell for details.</p>`;
+}
+function renderDays(d){
+ const today=nowKey().slice(0,10);let h='';
+ for(let n=0;n<7;n++){const date=addDays(today,n),idx=[6,9,12,15,18].map(x=>d.ix.get(`${date}T${String(x).padStart(2,'0')}:00`)).filter(i=>i!=null);if(!idx.length)continue;
+  const all=d.times.map((k,i)=>k.slice(0,10)===date?i:-1).filter(i=>i>=0);
+  const sst=all.map(i=>d.sst[i]).filter(ok),water=sst.length?sst.reduce((a,b)=>a+b)/sst.length:null;
+  const tfs=all.filter(i=>isDay(d,d.times[i])).map(i=>d.tf[i]).filter(ok);
+  const hl=d.hilo.filter(x=>x.t.slice(0,10)===date).map(x=>`${x.type==='H'?'High':'Low'} ${clock(x.t)} ${x.v.toFixed(1)} ft`).join(' · ');
+  const sn=d.sun[date];
+  h+=`<div class="day"><h3>${n?dayName(date,true):'Today, '+dayName(date)}</h3>
+  <div class="dmeta">${ok(water)?`<span>Water <span class="tag ${tcls(water)}">${Math.round(water)}°F · ${twd(water)}</span> ${suit(water)}</span>`:''}
+  ${tfs.length?`<span>Air (daylight) feels ${Math.round(Math.min(...tfs))}–${Math.round(Math.max(...tfs))}°F</span>`:''}
+  ${hl?`<span>${hl}</span>`:''}${sn?`<span>Sun ${clock(sn.rise)} – ${clock(sn.set)}</span>`:''}</div>
+  <div class="scroll"><table class="t stack"><thead><tr><th>Time</th><th>Surf</th><th>Swell</th><th>Wind</th><th>Tide</th><th>Air</th><th>Short</th><th>Long</th><th>SUP</th></tr></thead><tbody>
+  ${idx.map(i=>{const r=d.rows[i],w=r.wind,s=r.surf;return `<tr class="${isDay(d,r.k)?'':'dark'}"><td class="n">${hr12(+r.k.slice(11,13))}</td>
+   <td class="n"><b>${s?(s.mid<0.5?'Flat':ft(s.lo)+'–'+ft(s.hi)+' ft'):'–'}</b></td>
+   <td>${s&&s.comps.length?s.comps.slice(0,2).map(swellTxt).join('<br>'):'–'}</td>
+   <td>${w?`${Math.round(w.ws)} kt ${arrow(w.wd)}${cmp(w.wd)}<br><span class="sub">${w.label}</span>`:'–'}</td>
+   <td class="n">${ok(d.tide[i])?d.tide[i].toFixed(1)+' ft<br><span class="sub">'+tideTrend(d,i)+'</span>':'–'}</td>
+   <td class="n">${ok(d.tf[i])?Math.round(d.tf[i])+'°F':'–'}</td>
+   ${BOARDS.map(([b])=>`<td>${chip(r.r[b],word(r.r[b]))}</td>`).join('')}</tr>`}).join('')}
+  </tbody></table></div></div>`}
+ $('days').innerHTML=h;
+}
+async function show(id){
+ cur=SPOTS.find(s=>s.id===id)||SPOTS[0];tabs();$('lSpot').value=cur.id;
+ $('status').hidden=false;$('status').textContent='Loading '+cur.name+'…';
+ try{const d=await load(cur);if(d.s.id!==cur.id)return;
+  renderNow(d);renderBest(d);renderStrip(d);renderDays(d);$('app').hidden=false;$('status').hidden=true;
+  $('srcs').innerHTML=`Wave, weather and sea-temperature data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from NOAA GFS-Wave and other models. Tides and the Trident Pier water temperature: <a href="https://tidesandcurrents.noaa.gov/">NOAA CO-OPS</a>. Spot settings for ${esc(cur.name)}: beach faces ${cur.normal}°, size factor ${cur.k}.`;
+ }catch(e){$('app').hidden=true;$('status').innerHTML='Couldn’t reach the forecast service. Check your connection, then <button class="btn ghost" id="retry">Try again</button>';$('retry').onclick=()=>show(cur.id)}
+}
+
+/* ---------- session log ---------- */
+const LK='surfLog.v1';
+const getLog=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return []}};
+const setLog=a=>{try{localStorage.setItem(LK,JSON.stringify(a));return true}catch{return false}};
+let undo=null;
+function renderLog(){const a=getLog();
+ if(!a.length){$('logt').innerHTML='<p class="sub">No sessions yet. Log your next one here.</p>';return}
+ $('logt').innerHTML=`<table class="t stack"><thead><tr><th>When</th><th>Spot</th><th>Board</th><th>You saw</th><th>Forecast</th><th>Conditions</th><th>Notes</th><th></th></tr></thead><tbody>${a.map((e,j)=>`<tr>
+  <td class="n">${esc(dayName(e.date))} ${esc(clock(e.date+'T'+e.time))}</td><td>${esc(e.spotName)}</td><td>${esc((BOARDS.find(b=>b[0]===e.board)||['',''])[1])}</td>
+  <td class="n">${esc(e.size)} ft ${chip(+e.qual)}</td><td class="n">${e.fcMid!=null?esc(ft(e.fcMid))+' ft '+chip(e.fcRating):'<span class="sub">none</span>'}</td>
+  <td>${esc(e.fcCond||'')}</td><td>${esc(e.note||'')}</td><td><button class="btn ghost" data-del="${j}">Delete</button></td></tr>`).join('')}</tbody></table>`}
+async function saveLog(ev){ev.preventDefault();
+ const s=SPOTS.find(x=>x.id===$('lSpot').value),board=$('lBoard').value,date=$('lDate').value,time=$('lTime').value;
+ const e={date,time,spot:s.id,spotName:s.name,board,size:$('lSize').value,qual:$('lQual').value,note:$('lNote').value.trim(),fcMid:null,fcRating:null,fcCond:'',saved:new Date().toISOString()};
+ try{const d=await load(s),i=d.ix.get(`${date}T${time.slice(0,2)}:00`);if(i!=null&&d.rows[i].surf){const r=d.rows[i];e.fcMid=+r.surf.mid.toFixed(2);e.fcRating=r.r[board];
+  const c=r.surf.comps[0];e.fcCond=[c?`${ft(c.H*M2FT)} ft @ ${Math.round(c.T)} s ${cmp(c.D)}`:'',r.wind?`wind ${Math.round(r.wind.ws)} kt ${cmp(r.wind.wd)} (${r.wind.label.toLowerCase()})`:'',ok(d.tide[i])?`tide ${d.tide[i].toFixed(1)} ft ${tideTrend(d,i)}`:''].filter(Boolean).join(', ')}}catch{}
+ const a=getLog();a.unshift(e);a.sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time));
+ $('logmsg').textContent=setLog(a)?`Saved: ${s.name}, ${e.size} ft, rated ${e.qual}.${e.fcMid==null?' (No forecast was on hand for that hour; this page keeps the last 2 days.)':''}`:'This browser would not save the entry (private mode?). Download the CSV instead.';
+ try{localStorage.setItem('surfLog.board',board)}catch{}
+ $('lSize').value='';$('lQual').value='';$('lNote').value='';renderLog()}
+function csv(){const a=getLog(),cols=['date','time','spotName','board','size','qual','fcMid','fcRating','fcCond','note'];
+ return [cols.join(',')].concat(a.map(e=>cols.map(c=>`"${String(e[c]??'').replace(/"/g,'""')}"`).join(','))).join('\n')}
+$('logf').addEventListener('submit',saveLog);
+$('logt').addEventListener('click',ev=>{const j=ev.target.dataset.del;if(j==null)return;const a=getLog();undo=a.splice(+j,1)[0];setLog(a);renderLog();
+ $('logmsg').innerHTML='Entry deleted. <button class="btn ghost" id="und">Undo</button>';$('und').onclick=()=>{const b=getLog();b.push(undo);b.sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time));setLog(b);renderLog();$('logmsg').textContent='Restored.'}});
+$('exp').onclick=()=>{const b=new Blob([csv()],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='surf-log.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('logmsg').textContent='Log copied as CSV.'}catch{$('logmsg').textContent='Copy was blocked; use Download CSV.'}};
+
+/* ---------- start ---------- */
+$('lSpot').innerHTML=SPOTS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+{const nk=nowKey();$('lDate').value=nk.slice(0,10);$('lTime').value=nk.slice(11,13)+':00';try{const b=localStorage.getItem('surfLog.board');if(b)$('lBoard').value=b}catch{}}
+$('tabs').addEventListener('click',ev=>{const id=ev.target.closest('button')?.dataset.id;if(id)location.hash=id});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+renderLog();show(location.hash.slice(1)||'sunglow');
+}
+</script>
+</body>
+</html>
