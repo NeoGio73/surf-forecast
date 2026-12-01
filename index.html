@@ -114,7 +114,7 @@ details summary{cursor:pointer;font-weight:600}
   <details><summary>Method, sources and limits</summary>
    <p><b>Waves.</b> NOAA's GFS-Wave model (0.16°, via Open-Meteo) gives the swell and wind-wave trains about 8 km (5 mi) off each spot. If it has no value, Open-Meteo's best-match wave model fills in. Each train is cut down by how squarely it hits the beach and by any shadow (a jetty, the Cape and its shoals). It is then turned into a breaking height with the Komar–Gaylord formula and a shallow-shelf factor that grows with period. Every spot also has a size factor. All of these are starting guesses, to be tuned from your log.</p>
    <p><b>Ratings.</b> Each board has its own best size, its own need for period (push), and its own wind penalty. Onshore wind hurts longboards more than shortboards. On a SUP, any wind over about 8 kt (15 km/h) costs points, because you're standing in it.</p>
-   <p><b>Temperature.</b> Water temperature is a model sea-surface value. For the Brevard spots, the page uses the latest reading from NOAA's Trident Pier sensor instead whenever that sensor is reporting. Air is the forecast "feels like" temperature at the beach. Wetsuit suggestions follow a common thickness chart. Adjust them to how warm you run.</p>
+   <p><b>Temperature.</b> Water temperature is a model sea-surface value. For the Brevard spots, the page uses the latest reading from NOAA's Trident Pier sensor instead whenever that sensor is reporting. Air is the forecast temperature at the water's edge: the page uses the model grid cell over the ocean, because the land cell sits inland and ran several degrees warmer than the NWS forecast. The "feels like" temperature sets the comfort tag and is shown in the day tables when wind makes it at least 4°F colder than the air. Wetsuit suggestions follow a common thickness chart. Adjust them to how warm you run.</p>
    <p><b>Not modelled yet.</b> Sandbar changes, the tide's effect on each break, jetty wedges, and NOAA's high-resolution nearshore model (NWPS). This page is not a safety forecast: check the <a href="https://forecast.weather.gov/product.php?site=MLB&amp;issuedby=MLB&amp;product=SRF">NWS Melbourne surf zone forecast</a> for rip currents.</p>
    <p id="srcs" class="note"></p>
   </details>
@@ -203,7 +203,7 @@ async function fetchSpot(s){
  const [A,B,W,TH,WT]=await Promise.allSettled([
   getJSON(mar+'&hourly='+WAVE+'&models=ncep_gfswave016'),
   getJSON(mar+'&hourly='+WAVE+',sea_surface_temperature,sea_level_height_msl'),
-  getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=kn`+common),
+  getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=kn&cell_selection=sea`+common),
   getJSON(noaa('predictions',s.tide)+`&begin_date=${begin}&range=228&datum=MLLW&interval=hilo`),
   s.area==='Brevard'?getJSON(noaa('water_temperature','8721604')+'&date=latest'):Promise.reject(0)]);
  const v=x=>x.status==='fulfilled'?x.value:null;
@@ -278,12 +278,12 @@ function renderDays(d){
  for(let n=0;n<7;n++){const date=addDays(today,n),idx=[6,9,12,15,18].map(x=>d.ix.get(`${date}T${String(x).padStart(2,'0')}:00`)).filter(i=>i!=null);if(!idx.length)continue;
   const all=d.times.map((k,i)=>k.slice(0,10)===date?i:-1).filter(i=>i>=0);
   const sst=all.map(i=>d.sst[i]).filter(ok),water=sst.length?sst.reduce((a,b)=>a+b)/sst.length:null;
-  const tfs=all.filter(i=>isDay(d,d.times[i])).map(i=>d.tf[i]).filter(ok);
+  const tas=all.filter(i=>isDay(d,d.times[i])).map(i=>d.ta[i]).filter(ok);
   const hl=d.hilo.filter(x=>x.t.slice(0,10)===date).map(x=>`${x.type==='H'?'High':'Low'} ${clock(x.t)} ${x.v.toFixed(1)} ft`).join(' · ');
   const sn=d.sun[date];
   h+=`<div class="day"><h3>${n?dayName(date,true):'Today, '+dayName(date)}</h3>
   <div class="dmeta">${ok(water)?`<span>Water <span class="tag ${tcls(water)}">${Math.round(water)}°F · ${twd(water)}</span> ${suit(water)}</span>`:''}
-  ${tfs.length?`<span>Air (daylight) feels ${Math.round(Math.min(...tfs))}–${Math.round(Math.max(...tfs))}°F</span>`:''}
+  ${tas.length?`<span>Air (daylight) ${Math.round(Math.min(...tas))}–${Math.round(Math.max(...tas))}°F</span>`:''}
   ${hl?`<span>${hl}</span>`:''}${sn?`<span>Sun ${clock(sn.rise)} – ${clock(sn.set)}</span>`:''}</div>
   <div class="scroll"><table class="t stack"><thead><tr><th>Time</th><th>Surf</th><th>Swell</th><th>Wind</th><th>Tide</th><th>Air</th><th>Short</th><th>Long</th><th>SUP</th></tr></thead><tbody>
   ${idx.map(i=>{const r=d.rows[i],w=r.wind,s=r.surf;return `<tr class="${isDay(d,r.k)?'':'dark'}"><td class="n">${hr12(+r.k.slice(11,13))}</td>
@@ -291,7 +291,7 @@ function renderDays(d){
    <td>${s&&s.comps.length?s.comps.slice(0,2).map(swellTxt).join('<br>'):'–'}</td>
    <td>${w?`${Math.round(w.ws)} kt ${arrow(w.wd)}${cmp(w.wd)}<br><span class="sub">${w.label}</span>`:'–'}</td>
    <td class="n">${ok(d.tide[i])?d.tide[i].toFixed(1)+' ft<br><span class="sub">'+tideTrend(d,i)+'</span>':'–'}</td>
-   <td class="n">${ok(d.tf[i])?Math.round(d.tf[i])+'°F':'–'}</td>
+   <td class="n">${ok(d.ta[i])?Math.round(d.ta[i])+'°F':'–'}${ok(d.tf[i])&&ok(d.ta[i])&&d.ta[i]-d.tf[i]>=4?'<br><span class="sub">feels '+Math.round(d.tf[i])+'°F</span>':''}</td>
    ${BOARDS.map(([b])=>`<td>${chip(r.r[b],word(r.r[b]))}</td>`).join('')}</tr>`}).join('')}
   </tbody></table></div></div>`}
  $('days').innerHTML=h;
