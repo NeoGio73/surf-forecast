@@ -114,7 +114,7 @@ details summary{cursor:pointer;font-weight:600}
   <details><summary>Method, sources and limits</summary>
    <p><b>Waves.</b> NOAA's GFS-Wave model (0.16°, via Open-Meteo) gives the swell and wind-wave trains about 8 km (5 mi) off each spot. If it has no value, Open-Meteo's best-match wave model fills in. Each train is cut down by how squarely it hits the beach and by any shadow (a jetty, the Cape and its shoals). It is then turned into a breaking height with the Komar–Gaylord formula and a shallow-shelf factor that grows with period. Every spot also has a size factor. All of these are starting guesses, to be tuned from your log.</p>
    <p><b>Ratings.</b> Each board has its own best size, its own need for period (push), and its own wind penalty. Onshore wind hurts longboards more than shortboards. On a SUP, any wind over about 8 kt (15 km/h) costs points, because you're standing in it.</p>
-   <p><b>Temperature.</b> Water temperature is a model sea-surface value. For the Brevard spots, the page uses the latest reading from NOAA's Trident Pier sensor instead whenever that sensor is reporting. Air is the forecast temperature at the water's edge: the page uses the model grid cell over the ocean, because the land cell sits inland and ran several degrees warmer than the NWS forecast. The "feels like" temperature sets the comfort tag and is shown in the day tables when wind makes it at least 4°F colder than the air. Wetsuit suggestions follow a common thickness chart. Adjust them to how warm you run.</p>
+   <p><b>Temperature.</b> Water temperature is a model sea-surface value. For the Brevard spots, the page uses the latest reading from NOAA's Trident Pier sensor instead whenever that sensor is reporting. Air temperature is the NWS Melbourne hourly forecast for each spot, which runs about 6–7 days ahead; beyond that, and if NWS does not answer, the page falls back to Open-Meteo's model cell at the water's edge. "Feels like" adds Open-Meteo's humidity and wind adjustment to the NWS temperature. The "feels like" temperature sets the comfort tag and is shown in the day tables when wind makes it at least 4°F colder than the air. Wetsuit suggestions follow a common thickness chart. Adjust them to how warm you run.</p>
    <p><b>Not modelled yet.</b> Sandbar changes, the tide's effect on each break, jetty wedges, and NOAA's high-resolution nearshore model (NWPS). This page is not a safety forecast: check the <a href="https://forecast.weather.gov/product.php?site=MLB&amp;issuedby=MLB&amp;product=SRF">NWS Melbourne surf zone forecast</a> for rip currents.</p>
    <p id="srcs" class="note"></p>
   </details>
@@ -200,12 +200,14 @@ async function fetchSpot(s){
  const mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&cell_selection=sea'+common;
  const today=nowKey().slice(0,10),begin=ymd(addDays(today,-2));
  const noaa=(p,extra)=>`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=${p}&application=surf_forecast_prototype&station=${extra}&time_zone=lst_ldt&units=english&format=json`;
- const [A,B,W,TH,WT]=await Promise.allSettled([
+ const nwsHourly=async()=>{const pt=await getJSON(`https://api.weather.gov/points/${s.lat},${s.lon}`);return getJSON(pt.properties.forecastHourly)};
+ const [A,B,W,TH,WT,N]=await Promise.allSettled([
   getJSON(mar+'&hourly='+WAVE+'&models=ncep_gfswave016'),
   getJSON(mar+'&hourly='+WAVE+',sea_surface_temperature,sea_level_height_msl'),
   getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=kn&cell_selection=sea`+common),
   getJSON(noaa('predictions',s.tide)+`&begin_date=${begin}&range=228&datum=MLLW&interval=hilo`),
-  s.area==='Brevard'?getJSON(noaa('water_temperature','8721604')+'&date=latest'):Promise.reject(0)]);
+  s.area==='Brevard'?getJSON(noaa('water_temperature','8721604')+'&date=latest'):Promise.reject(0),
+  nwsHourly()]);
  const v=x=>x.status==='fulfilled'?x.value:null;
  const a=v(A),b=v(B),w=v(W);
  if(!a&&!b)throw new Error('wave data');
@@ -215,7 +217,12 @@ async function fetchSpot(s){
  for(const[k,key]of Object.entries(KEYS)){const p=align(a,key),q=align(b,key);m[k]=p.map((x,i)=>{if(ok(x)){if(k==='sw_h')gfs++;return x}return ok(q[i])?q[i]:null})}
  const d={s,times:master,ix,m,model:gfs>master.length/2?'NOAA GFS-Wave 0.16°':'Open-Meteo best-match wave model'};
  d.sst=align(b,'sea_surface_temperature').map(cToF);
- d.ta=align(w,'temperature_2m');d.tf=align(w,'apparent_temperature');d.ws=align(w,'wind_speed_10m');d.wdir=align(w,'wind_direction_10m');d.wg=align(w,'wind_gusts_10m');
+ {const omTa=align(w,'temperature_2m'),omTf=align(w,'apparent_temperature'),n=v(N),nm=new Map();
+  if(n&&n.properties&&n.properties.periods)for(const p of n.properties.periods){if(ok(p.temperature))nm.set(p.startTime.slice(0,16),p.temperatureUnit==='C'?p.temperature*9/5+32:p.temperature)}
+  let used=0;d.ta=master.map((k,i)=>{if(nm.has(k)){used++;return nm.get(k)}return omTa[i]});
+  d.tf=master.map((k,i)=>nm.has(k)&&ok(omTf[i])&&ok(omTa[i])?nm.get(k)+(omTf[i]-omTa[i]):omTf[i]);
+  d.airSrc=used?'NWS Melbourne hourly forecast':'Open-Meteo (NWS forecast did not answer)'}
+ d.ws=align(w,'wind_speed_10m');d.wdir=align(w,'wind_direction_10m');d.wg=align(w,'wind_gusts_10m');
  d.sun={};if(w&&w.daily)w.daily.time.forEach((t,i)=>d.sun[t]={rise:w.daily.sunrise[i],set:w.daily.sunset[i]});
  const th=v(TH);
  if(th&&th.predictions&&th.predictions.length>1){d.hilo=th.predictions.map(p=>({t:p.t.replace(' ','T'),v:+p.v,type:p.type}));d.tide=interpTide(master,d.hilo);
@@ -264,7 +271,7 @@ function renderBest(d){
  $('bestc').innerHTML=`<h2 style="font-size:28px">Best time to go</h2><p class="sub">Highest daylight rating per board, from now on.</p>
  <table class="best"><thead><tr><th>Board</th>${days.map((x,j)=>`<th>${j?dayName(x).split(',')[0]:'Today'}</th>`).join('')}</tr></thead>
  <tbody>${BOARDS.map(([b,n])=>`<tr><th>${n}</th>${days.map(x=>`<td>${cell(b,x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p class="note">Wave model: ${esc(d.model)}. Tide: ${esc(d.tideSrc)}.</p>`;
+ <p class="note">Wave model: ${esc(d.model)}. Tide: ${esc(d.tideSrc)}. Air temperature: ${esc(d.airSrc)}.</p>`;
 }
 function renderStrip(d){
  const nk=nowKey(),today=nk.slice(0,10),days=[...Array(7)].map((_,n)=>addDays(today,n)),hrs=[...Array(13)].map((_,j)=>j+6);
@@ -301,7 +308,7 @@ async function show(id){
  $('status').hidden=false;$('status').textContent='Loading '+cur.name+'…';
  try{const d=await load(cur);if(d.s.id!==cur.id)return;
   renderNow(d);renderBest(d);renderStrip(d);renderDays(d);$('app').hidden=false;$('status').hidden=true;
-  $('srcs').innerHTML=`Wave, weather and sea-temperature data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from NOAA GFS-Wave and other models. Tides and the Trident Pier water temperature: <a href="https://tidesandcurrents.noaa.gov/">NOAA CO-OPS</a>. Spot settings for ${esc(cur.name)}: beach faces ${cur.normal}°, size factor ${cur.k}.`;
+  $('srcs').innerHTML=`Wave, weather and sea-temperature data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), from NOAA GFS-Wave and other models. Air temperature: the <a href="https://www.weather.gov/mlb/">NWS Melbourne</a> hourly forecast (Open-Meteo past its end). Tides and the Trident Pier water temperature: <a href="https://tidesandcurrents.noaa.gov/">NOAA CO-OPS</a>. Spot settings for ${esc(cur.name)}: beach faces ${cur.normal}°, size factor ${cur.k}.`;
  }catch(e){$('app').hidden=true;$('status').innerHTML='Couldn’t reach the forecast service. Check your connection, then <button class="btn ghost" id="retry">Try again</button>';$('retry').onclick=()=>show(cur.id)}
 }
 
